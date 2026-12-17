@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda Players</title>
+<meta name="theme-color" content="#1f5fae">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<style>
+:root{color-scheme:light dark;
+  --work:#f6cf3f; --rest:#5bbf78; --travel:#f08a24;
+  --bg:light-dark(#f4f6f8,#12151a); --card:light-dark(#fff,#1c2027); --ink:light-dark(#1c2330,#e9ecf0); --muted:light-dark(#6a7380,#9aa3ae);
+  --line:light-dark(#e1e5ea,#2b313a); --accent:light-dark(#1f5fae,#6ea8ff); --ring:light-dark(#1c2330,#fff);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px}
+h1{font-size:17px;margin:0;flex:1}
+.crumbs{font-size:14px;color:var(--muted);margin-top:4px;min-height:18px}
+.crumbs a{color:var(--accent);text-decoration:none;cursor:pointer}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-1px}
+.chipsw{background:#fff;border:1px solid #9aa3ae}
+.sync{font-size:12px;color:var(--muted);margin-top:4px}
+.sync:empty{display:none}
+.work{background:var(--work);color:#2a2100}
+.rest{background:var(--rest);color:#062814}
+.travel{background:var(--travel);color:#2b1200}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:16px}
+details.card{padding:0}
+details.card summary{padding:12px 14px;font-weight:600;cursor:pointer;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"▾";float:right;color:var(--muted)}
+details[open].card summary::after{content:"▴"}
+.search{padding:0 14px 14px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;flex:1;min-width:130px}
+input,textarea{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+button{font:inherit;border:0;border-radius:8px;padding:9px 14px;min-height:40px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#btnAtras{padding:6px 12px}
+.today{display:flex;gap:12px;align-items:center}
+.today .big{width:56px;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;flex:none}
+.today .big b{font-size:22px;line-height:1}
+.today .big small{font-size:11px}
+.today h2{font-size:18px;margin:0 0 2px}
+.today p{margin:0;color:var(--muted);font-size:14px}
+.years{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.yearbtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink)}
+.yearbtn b{display:block;font-size:30px}
+.yearbtn span{font-size:12px;color:var(--muted)}
+.coin{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.coin a{display:inline-block;padding:6px 10px;border-radius:8px;background:var(--rest);color:#062814;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.coin a.c3{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.muted{color:var(--muted);font-size:14px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}
+.mini h3{font-size:13px;margin:0 0 6px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mini .grid{gap:2px}
+.dow{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+.mini .dow{font-size:9px}
+.d{min-height:58px;border-radius:8px;display:flex;flex-direction:column;align-items:center;padding:3px 2px;position:relative;cursor:pointer}
+.d .n{font-size:15px;font-weight:600;line-height:1.2}
+.d .tag{position:absolute;top:2px;right:3px;font-size:9px;font-weight:700}
+.d .nota{position:absolute;top:2px;left:3px;font-size:9px}
+.chips{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:auto}
+.chip{background:#fff;color:#1c2330;border:1px solid rgba(0,0,0,.35);border-radius:3px;font-size:8px;font-weight:700;line-height:1;padding:2px;min-width:16px;text-align:center}
+.mini .d{min-height:0;aspect-ratio:1/1;border-radius:3px;padding:0;justify-content:center;cursor:inherit}
+.mini .d .n{font-size:9px;font-weight:400}
+.mini .d .tag,.mini .d .nota{display:none}
+.mini .d.has::after{content:"";position:absolute;right:1px;bottom:1px;width:5px;height:5px;background:#fff;border:1px solid #333;border-radius:1px}
+.d.empty{background:transparent;cursor:default}
+.d.pre{opacity:.55}
+.d.isToday{box-shadow:inset 0 0 0 2px var(--ring)}
+.d.hl{outline:3px solid var(--accent);outline-offset:1px;z-index:1}
+.d.out{opacity:.25}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.monthhead h2{margin:0;font-size:20px;text-align:center}
+.navbtn{background:transparent;color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-size:18px}
+.detail{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:14px}
+.detail .who{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;align-items:center}
+.detail .who .chip{font-size:12px;padding:3px 6px}
+.detail ul{margin:6px 0;padding-left:18px}
+.detail .acts{display:grid;gap:8px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat{border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.rangeMonth h3{margin:0 0 8px;font-size:16px}
+.login{text-align:center}
+.login button{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><button class="ghost" id="btnAtras" aria-label="Atrás">‹ Atrás</button><h1>Agenda Players</h1><button class="ghost" id="btnHoy">Hoy</button></div>
+  <div class="crumbs" id="crumbs"></div>
+  <div class="legend">
+    <span><i class="sw work"></i>Trabajo de Carlos</span>
+    <span><i class="sw travel"></i>Viaje (↑ ma · ↓ mi)</span>
+    <span><i class="sw rest"></i>Descanso</span>
+    <span><i class="sw chipsw"></i>Disponible</span>
+  </div>
+  <div class="sync" id="sync"></div>
+</header>
+<main>
+  <details class="card" id="buscar">
+    <summary>Buscar fecha o rango</summary>
+    <div class="search">
+      <div class="row">
+        <label>Fecha<input type="date" id="fFecha"></label>
+        <button id="btnFecha">Ver fecha</button>
+      </div>
+      <div class="row">
+        <label>Desde<input type="date" id="fDesde"></label>
+        <label>Hasta<input type="date" id="fHasta"></label>
+        <button id="btnRango">Ver rango</button>
+      </div>
+    </div>
+  </details>
+  <div id="view"></div>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, collection, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// Configuración pública del proyecto (no es secreta: la seguridad está en las reglas de Firestore).
+const app = initializeApp({
+  apiKey: 'AIzaSyDS-FL94eTPgUb26YkAFPN9C01tVVcYzjs',
+  authDomain: 'agenda-players-bc3b7.firebaseapp.com',
+  projectId: 'agenda-players-bc3b7',
+  storageBucket: 'agenda-players-bc3b7.firebasestorage.app',
+  messagingSenderId: '515710390979',
+  appId: '1:515710390979:web:27f603d9cdc07e444a8876'
+});
+const auth = getAuth(app);
+let fs;
+try { fs = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { fs = initializeFirestore(app, {}); }
+
+// ---------- turno ----------
+// Ciclo de 14 días con ancla en el primer día de trabajo: miércoles 25-11-2026.
+// Índice 0-6 = trabajo (mi→ma) · 7 = viaje a casa (mi) · 8-12 = descanso · 13 = viaje a turno (ma)
+const DUENO_SHA = 'ea2a1bfb4947519e19c9830f25bfdefd6d34367f621ac70c0f97dd1bdfb69039';   // SHA-256 del correo de Carlos: solo él ve "Marcar mis días de descanso"
+const ANCLA = Date.UTC(2026, 10, 25);
+const DIA = 86400000;
+const GRUPO = 4;
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOW = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+const DOWL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+function estado(y, m, d) {
+  const diff = Math.round((Date.UTC(y, m, d) - ANCLA) / DIA);
+  const i = ((diff % 14) + 14) % 14;
+  if (i <= 6) return {k:'work', t:'Trabajo', det:'día ' + (i + 1) + ' de 7', tag:String(i + 1)};
+  if (i === 7) return {k:'travel', t:'Viaje a casa', det:'bajada', tag:'↓'};
+  if (i === 13) return {k:'travel', t:'Viaje a turno', det:'subida', tag:'↑'};
+  return {k:'rest', t:'Descanso', det:'día ' + (i - 7) + ' de 5', tag:''};
+}
+const pad = n => String(n).padStart(2, '0');
+const key = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
+const fmt = (y, m, d) => DOWL[new Date(Date.UTC(y, m, d)).getUTCDay()] + ' ' + pad(d) + '-' + pad(m + 1) + '-' + y;
+function parseKey(s) { const [y, m, d] = s.split('-').map(Number); return [y, m - 1, d]; }
+const fmtK = k => fmt(...parseKey(k));
+const esPre = (y, m, d) => Date.UTC(y, m, d) < Date.UTC(2026, 10, 24);
+function hoy() { const n = new Date(); return [n.getFullYear(), n.getMonth(), n.getDate()]; }
+const hoyK = () => key(...hoy());
+const diasMes = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const offset = (y, m) => (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- sesión y datos ----------
+// marcas/<uid> = {ini, dias:[AAAA-MM-DD…], notas:{AAAA-MM-DD: texto}}
+let usuario = null, autorizado = false, cargando = true;
+let personas = {};
+let cola = Promise.resolve();
+let quitarSnap = null;
+const S = document.getElementById('sync');
+const me = () => usuario && usuario.uid;
+let esDueno = false;
+const soyDueno = () => esDueno;
+async function revisarDueno(u) {
+  esDueno = false;
+  if (!u || !u.email || !crypto.subtle) return;
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.email.toLowerCase()));
+  esDueno = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === DUENO_SHA;
+  render(true);
+}
+
+function porDia() {
+  const m = {};
+  for (const [id, p] of Object.entries(personas)) for (const k of (p.dias || [])) (m[k] ||= []).push(id);
+  return m;
+}
+function notasDia(k) {
+  const r = [];
+  for (const p of Object.values(personas)) if (p.notas && typeof p.notas[k] === 'string' && p.notas[k]) r.push([p.ini || '?', p.notas[k]]);
+  return r;
+}
+const mio = () => personas[me()] || {ini:'', dias:[], notas:{}};
+
+function guardarMio(cambio) {
+  if (!usuario || !autorizado) return;
+  const base = mio();
+  const nuevo = {ini: base.ini || '', dias: [...(base.dias || [])], notas: {...(base.notas || {})}};
+  cambio(nuevo);
+  nuevo.dias = [...new Set(nuevo.dias)].sort();
+  personas = {...personas, [me()]: nuevo};
+  render(true);
+  const uid = me();
+  cola = cola.then(() => setDoc(doc(fs, 'marcas', uid), nuevo)).then(() => { if (S.dataset.err) { S.textContent = ''; delete S.dataset.err; } }).catch(e => {
+    S.dataset.err = '1';
+    S.textContent = e && e.code === 'permission-denied' ? 'No se pudo guardar: tu correo no está autorizado.' : 'No se pudo guardar el último cambio. Revisa tu conexión e inténtalo de nuevo.';
+  });
+}
+
+function escuchar() {
+  if (quitarSnap) quitarSnap();
+  S.textContent = 'Cargando marcas…';
+  const t = setTimeout(() => { if (cargando) S.textContent = 'Sin conexión: lo que ves puede estar desactualizado.'; }, 10000);
+  quitarSnap = onSnapshot(collection(fs, 'marcas'), { includeMetadataChanges: true }, snap => {
+    const p = {};
+    snap.forEach(d => {
+      const x = d.data() || {};
+      p[d.id] = {
+        ini: String(x.ini || '').slice(0, 3),
+        dias: Array.isArray(x.dias) ? x.dias.filter(s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) : [],
+        notas: (x.notas && typeof x.notas === 'object') ? x.notas : {}
+      };
+    });
+    personas = p; autorizado = true;
+    if (!snap.metadata.fromCache) { cargando = false; clearTimeout(t); if (!S.dataset.err) S.textContent = ''; }
+    render(true);
+  }, e => {
+    clearTimeout(t); cargando = false;
+    autorizado = false;
+    S.textContent = e && e.code === 'permission-denied' ? 'Tu correo (' + (usuario.email || '') + ') no está autorizado. Pídele a Carlos que te agregue.' : 'Se perdió la conexión con los datos.';
+    render(true);
+  });
+}
+
+async function entrar() {
+  const prov = new GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, prov); }
+  catch (e) {
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/cancelled-popup-request')) await signInWithRedirect(auth, prov);
+    else if (e && e.code !== 'auth/popup-closed-by-user') S.textContent = 'No se pudo entrar (' + e.code + ').';
+  }
+}
+getRedirectResult(auth).catch(() => {});
+onAuthStateChanged(auth, u => {
+  usuario = u; personas = {}; autorizado = false; cargando = true;
+  revisarDueno(u);
+  if (u) escuchar(); else { if (quitarSnap) quitarSnap(); quitarSnap = null; S.textContent = ''; }
+  render(true);
+});
+
+// ---------- instalación ----------
+let promptInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; render(true); });
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- celdas ----------
+function grilla(y, m, opt) {
+  opt = opt || {};
+  const [ty, tm, td] = hoy(), pd = porDia();
+  let h = '<div class="grid">' + DOW.map(x => '<div class="dow">' + x + '</div>').join('');
+  for (let i = 0; i < offset(y, m); i++) h += '<div class="d empty"></div>';
+  for (let d = 1; d <= diasMes(y, m); d++) {
+    const e = estado(y, m, d), k = key(y, m, d), quien = pd[k] || [], hayNota = notasDia(k).length > 0;
+    let c = 'd ' + e.k;
+    if (esPre(y, m, d)) c += ' pre';
+    if (y === ty && m === tm && d === td) c += ' isToday';
+    if ((opt.hl && opt.hl === k) || (opt.sel && opt.sel === k)) c += ' hl';
+    if (opt.rango && (k < opt.rango[0] || k > opt.rango[1])) c += ' out';
+    if (quien.length) c += ' has';
+    h += '<div class="' + c + '" data-k="' + k + '"><span class="n">' + d + '</span>' +
+      (e.tag ? '<span class="tag">' + e.tag + '</span>' : '') +
+      (hayNota ? '<span class="nota" aria-label="tiene notas">✎</span>' : '') +
+      (quien.length && !opt.mini ? '<span class="chips">' + quien.map(id => '<span class="chip">' + esc(personas[id].ini || '?') + '</span>').join('') + '</span>' : '') +
+      '</div>';
+  }
+  return h + '</div>';
+}
+
+function detalle(k) {
+  const [y, m, d] = parseKey(k), e = estado(y, m, d), quien = porDia()[k] || [], notas = notasDia(k), yo = mio();
+  let s = '<b>' + fmt(y, m, d) + '</b> · <span class="sw ' + e.k + '"></span> Carlos: ' + e.t + ' (' + e.det + ')';
+  if (esPre(y, m, d)) s += '<div class="note">Antes del ingreso de Carlos: proyección del ciclo.</div>';
+  s += '<div class="who">' + (quien.length
+    ? quien.map(id => '<span class="chip">' + esc(personas[id].ini || '?') + '</span>').join('') + '<span class="muted">' + quien.length + ' de ' + GRUPO + ' disponibles</span>'
+    : '<span class="muted">Nadie marcó este día.</span>') + '</div>';
+  if (notas.length) s += '<ul>' + notas.map(([ini, txt]) => '<li><b>' + esc(ini) + ':</b> ' + esc(txt) + '</li>').join('') + '</ul>';
+  if (!usuario) s += '<div class="acts"><button data-act="entrar">Entrar con Google para marcar</button></div>';
+  else if (autorizado) {
+    if (!yo.ini) s += '<div class="acts"><span class="muted">Para marcar días y dejar notas, primero escribe tus iniciales en el inicio.</span><button class="ghost" data-go="#inicio">Ir a mis iniciales</button></div>';
+    else {
+      const marcado = (yo.dias || []).includes(k);
+      s += '<div class="acts"><button data-act="toggle" data-k="' + k + '">' + (marcado ? 'Quitar mi disponibilidad (' + esc(yo.ini) + ')' : 'Estoy disponible este día (' + esc(yo.ini) + ')') + '</button>' +
+        '<label class="muted">Mi nota para este día<textarea id="txtNota" maxlength="200" placeholder="Ej: propongo asado en la casa">' + esc((yo.notas || {})[k] || '') + '</textarea></label>' +
+        '<button class="ghost" data-act="nota" data-k="' + k + '">Guardar nota</button></div>';
+    }
+  }
+  return s;
+}
+
+// ---------- vistas ----------
+const V = document.getElementById('view'), C = document.getElementById('crumbs');
+let sel = null;
+
+function proximoCambio(y, m, d) {
+  const e0 = estado(y, m, d).k;
+  for (let i = 1; i < 15; i++) {
+    const t = new Date(Date.UTC(y, m, d + i));
+    const e = estado(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+    if (e.k !== e0) return e.t + ' el ' + fmt(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) + (i === 1 ? ' (mañana)' : ' (en ' + i + ' días)');
+  }
+  return '';
+}
+
+function tarjetaSesion() {
+  if (!usuario) return '<div class="card login"><h3>Entra para ver y marcar tus días</h3><p class="muted">Usa tu cuenta de Google. Solo entran los correos que Carlos autorizó.</p><button data-act="entrar">Entrar con Google</button></div>';
+  if (!autorizado && !cargando) return '<div class="card"><p class="muted">Tu correo (' + esc(usuario.email) + ') aún no está autorizado. Pídele a Carlos que te agregue y vuelve a abrir la app.</p><button class="ghost" data-act="salir">Cambiar de cuenta</button></div>';
+  if (!autorizado) return '';
+  return '<div class="card"><h3>Tus iniciales</h3><div class="row"><label>Aparecen en un cuadro blanco en los días que marques<input id="inIni" maxlength="3" value="' + esc(mio().ini) + '" placeholder="Ej: CL" autocapitalize="characters"></label><button data-act="ini">Guardar</button></div>' +
+    '<p class="note">Abre un mes, toca un día y marca "Estoy disponible" o deja una nota.</p>' +
+    '<p class="note">Sesión: ' + esc(usuario.email) + ' · <a href="#" data-act="salir">salir</a></p></div>';
+}
+
+function tarjetaInstalar() {
+  if (instalada()) return '';
+  if (promptInstalar) return '<div class="card"><h3>Instala la app</h3><p class="muted">Queda como un ícono en tu pantalla de inicio.</p><button data-act="instalar">Instalar Agenda Players</button></div>';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return '<div class="card"><h3>Instala la app</h3><p class="muted">' + (ios
+    ? 'En Safari toca el botón Compartir (cuadro con flecha) y luego "Agregar a inicio".'
+    : 'En Chrome toca el menú ⋮ y luego "Agregar a la pantalla principal" o "Instalar app".') + '</p></div>';
+}
+
+function vHome() {
+  C.innerHTML = 'Inicio';
+  const [y, m, d] = hoy(), e = estado(y, m, d), hk = hoyK(), pd = porDia();
+  const fut = Object.keys(pd).filter(k => k >= hk).sort();
+  const todos = fut.filter(k => pd[k].length >= GRUPO), tres = fut.filter(k => pd[k].length === GRUPO - 1);
+  const link = (k, c) => '<a class="' + c + '" data-go="#f' + k + '">' + fmtK(k) + '</a>';
+  const gente = Object.values(personas).filter(p => p.ini).map(p => '<span class="chip">' + esc(p.ini) + '</span>').join(' ');
+  let h = '<div class="card today"><div class="big ' + e.k + '"><b>' + d + '</b><small>' + MESES[m].slice(0, 3) + '</small></div>' +
+    '<div><h2>Carlos hoy: ' + e.t + '</h2><p>' + e.det + ' · ' + fmt(y, m, d) + '</p><p>Próximo: ' + proximoCambio(y, m, d) + '</p></div></div>';
+  if (usuario && autorizado) {
+    h += '<div class="card"><h3>Días en que coincidimos los ' + GRUPO + '</h3>' +
+      (todos.length ? '<div class="coin">' + todos.slice(0, 12).map(k => link(k, '')).join('') + '</div>' : '<p class="muted">Aún no hay días en que coincidan los ' + GRUPO + '.</p>') +
+      (tres.length ? '<div class="muted">Coinciden ' + (GRUPO - 1) + ' de ' + GRUPO + ':</div><div class="coin">' + tres.slice(0, 12).map(k => link(k, 'c3')).join('') + '</div>' : '') +
+      '<div class="muted">Grupo: ' + (gente || 'nadie ha marcado todavía') + '</div></div>';
+  }
+  h += tarjetaSesion();
+  h += '<div class="years">' + [y, y + 1].map(yy => '<div class="yearbtn" data-go="#a' + yy + '"><b>' + yy + '</b><span>Ver meses</span></div>').join('') + '</div>';
+  h += tarjetaInstalar();
+  V.innerHTML = h;
+}
+
+function vYear(y) {
+  C.innerHTML = '<a data-go="#inicio">Inicio</a> › ' + y;
+  let h = '<div class="monthhead"><button class="navbtn" data-go="#a' + (y - 1) + '" aria-label="Año anterior">‹</button><h2>' + y + '</h2><button class="navbtn" data-go="#a' + (y + 1) + '" aria-label="Año siguiente">›</button></div><div class="months">';
+  for (let m = 0; m < 12; m++) h += '<div class="mini" data-go="#m' + y + '-' + pad(m + 1) + '"><h3>' + MESES[m] + '</h3>' + grilla(y, m, {mini: true}) + '</div>';
+  V.innerHTML = h + '</div>';
+}
+
+function vMonth(y, m, hl) {
+  C.innerHTML = '<a data-go="#inicio">Inicio</a> › <a data-go="#a' + y + '">' + y + '</a> › ' + MESES[m];
+  const p = new Date(Date.UTC(y, m - 1, 1)), n = new Date(Date.UTC(y, m + 1, 1));
+  if (!sel || !sel.startsWith(y + '-' + pad(m + 1))) {
+    sel = hl || null;
+    if (!sel) { const [ty, tm, td] = hoy(); if (ty === y && tm === m) sel = key(y, m, td); }
+  }
+  let extra = '';
+  if (soyDueno() && autorizado && mio().ini) extra = '<button class="ghost" data-act="libres" data-y="' + y + '" data-m="' + m + '" style="margin-top:10px;width:100%">Marcar mis días de descanso de ' + MESES[m] + '</button>';
+  V.innerHTML = '<div class="card"><div class="monthhead">' +
+    '<button class="navbtn" data-go="#m' + p.getUTCFullYear() + '-' + pad(p.getUTCMonth() + 1) + '" aria-label="Mes anterior">‹</button>' +
+    '<h2>' + MESES[m] + ' ' + y + '</h2>' +
+    '<button class="navbtn" data-go="#m' + n.getUTCFullYear() + '-' + pad(n.getUTCMonth() + 1) + '" aria-label="Mes siguiente">›</button></div>' +
+    grilla(y, m, {hl: hl, sel: sel}) + extra +
+    '<div class="detail" id="det">' + (sel ? detalle(sel) : 'Toca un día para ver el detalle.') + '</div></div>';
+}
+
+function vRange(a, b) {
+  if (a > b) [a, b] = [b, a];
+  const [ya, ma, da] = parseKey(a), [yb, mb, dbb] = parseKey(b);
+  C.innerHTML = '<a data-go="#inicio">Inicio</a> › Rango';
+  const cnt = {work: 0, travel: 0, rest: 0};
+  for (let t = Date.UTC(ya, ma, da); t <= Date.UTC(yb, mb, dbb); t += DIA) {
+    const x = new Date(t); cnt[estado(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate()).k]++;
+  }
+  if (sel && (sel < a || sel > b)) sel = null;
+  let h = '<div class="card"><b>' + fmt(ya, ma, da) + ' → ' + fmt(yb, mb, dbb) + '</b>' +
+    '<div class="stats"><div class="stat work"><b>' + cnt.work + '</b><span>Trabajo</span></div>' +
+    '<div class="stat travel"><b>' + cnt.travel + '</b><span>Viaje</span></div>' +
+    '<div class="stat rest"><b>' + cnt.rest + '</b><span>Descanso</span></div></div>' +
+    '<div class="detail" id="det">' + (sel ? detalle(sel) : 'Toca un día para ver el detalle.') + '</div></div>';
+  let y = ya, m = ma, guard = 0;
+  while ((y < yb || (y === yb && m <= mb)) && guard++ < 36) {
+    h += '<div class="card rangeMonth"><h3>' + MESES[m] + ' ' + y + '</h3>' + grilla(y, m, {rango: [a, b], sel: sel}) + '</div>';
+    m++; if (m > 11) { m = 0; y++; }
+  }
+  if (guard >= 36) h += '<p class="note">Se muestran solo los primeros 36 meses del rango.</p>';
+  V.innerHTML = h;
+}
+
+// ---------- navegación ----------
+const pila = [];
+let volviendo = false, pendiente = false;
+const actual = () => location.hash || '#inicio';
+function ir(h) { if (h === actual()) render(); else location.hash = h; }
+function atras() {
+  pila.pop();
+  const prev = pila.length ? pila[pila.length - 1] : '#inicio';
+  volviendo = true;
+  if (prev === actual()) { volviendo = false; render(); } else location.hash = prev;
+}
+
+function render(deDatos) {
+  const f = document.activeElement;
+  if (deDatos && f && V.contains(f) && /INPUT|TEXTAREA/.test(f.tagName)) { pendiente = true; return; }
+  pendiente = false;
+  const h = actual().slice(1); let x;
+  if (!deDatos) {
+    if (volviendo) volviendo = false;
+    else if (pila[pila.length - 1] !== '#' + h) pila.push('#' + h);
+  }
+  document.getElementById('btnAtras').style.visibility = (h === 'inicio' && pila.length <= 1) ? 'hidden' : 'visible';
+  const y0 = window.scrollY;
+  try {
+    if ((x = h.match(/^f(\d{4}-\d{2}-\d{2})$/))) { const [y, m] = parseKey(x[1]); if (!deDatos) sel = x[1]; vMonth(y, m, x[1]); }
+    else if ((x = h.match(/^r(\d{4}-\d{2}-\d{2})-(\d{4}-\d{2}-\d{2})$/))) vRange(x[1], x[2]);
+    else if ((x = h.match(/^m(\d{4})-(\d{2})$/))) vMonth(+x[1], +x[2] - 1);
+    else if ((x = h.match(/^a(\d{4})$/))) vYear(+x[1]);
+    else vHome();
+  } catch (e) { vHome(); }
+  window.scrollTo(0, deDatos ? y0 : 0);
+}
+
+document.addEventListener('focusout', () => { setTimeout(() => { if (pendiente) render(true); }, 0); });
+
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-act]');
+  if (a) {
+    ev.preventDefault();
+    const act = a.dataset.act, k = a.dataset.k;
+    if (act === 'entrar') entrar();
+    else if (act === 'salir') signOut(auth);
+    else if (act === 'instalar' && promptInstalar) { promptInstalar.prompt(); promptInstalar.userChoice.finally(() => { promptInstalar = null; render(true); }); }
+    else if (act === 'toggle') guardarMio(n => { n.dias = n.dias.includes(k) ? n.dias.filter(z => z !== k) : [...n.dias, k]; });
+    else if (act === 'nota') { const t = document.getElementById('txtNota').value.trim().slice(0, 200); guardarMio(n => { if (t) n.notas[k] = t; else delete n.notas[k]; }); }
+    else if (act === 'ini') { const v = document.getElementById('inIni').value.trim().toUpperCase().slice(0, 3); if (v) { document.activeElement.blur(); guardarMio(n => { n.ini = v; }); } }
+    else if (act === 'libres') {
+      const y = +a.dataset.y, m = +a.dataset.m, ks = [];
+      for (let d = 1; d <= diasMes(y, m); d++) if (estado(y, m, d).k === 'rest') ks.push(key(y, m, d));
+      guardarMio(n => { n.dias = [...n.dias, ...ks]; });
+    }
+    return;
+  }
+  const g = ev.target.closest('[data-go]');
+  if (g) { ir(g.dataset.go); return; }
+  const dd = ev.target.closest('.d[data-k]');
+  if (dd && !dd.closest('.mini')) {
+    sel = dd.dataset.k;
+    document.querySelectorAll('.d.hl').forEach(z => z.classList.remove('hl'));
+    dd.classList.add('hl');
+    const det = document.getElementById('det');
+    if (det) { det.innerHTML = detalle(sel); det.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  }
+});
+document.getElementById('btnAtras').onclick = atras;
+document.getElementById('btnHoy').onclick = () => { const [y, m] = hoy(); sel = null; ir('#m' + y + '-' + pad(m + 1)); };
+document.getElementById('btnFecha').onclick = () => {
+  const v = document.getElementById('fFecha').value; if (v) { document.getElementById('buscar').open = false; ir('#f' + v); }
+};
+document.getElementById('btnRango').onclick = () => {
+  const a = document.getElementById('fDesde').value, b = document.getElementById('fHasta').value;
+  if (a && b) { document.getElementById('buscar').open = false; sel = null; ir('#r' + a + '-' + b); }
+  else if (a || b) { document.getElementById('buscar').open = false; ir('#f' + (a || b)); }
+};
+window.addEventListener('hashchange', () => render());
+render();
+</script>
+</body>
+</html>
